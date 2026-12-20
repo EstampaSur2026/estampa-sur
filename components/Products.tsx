@@ -1,13 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import ProductImage from "./ProductImage";
 import DesignAttachment from "./DesignAttachment";
 import { products } from "../data/products";
 import { whatsappUrl } from "../data/contact";
 
 const formatPrice = (value: number) => new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 }).format(value);
 
+const grupos = [
+  ["Todos"],
+  ["Tazas y vasos",1,2,5,6], ["Botellas",3,4], ["Accesorios",7,8,9,10,11,24],
+  ["Poleras",12,13,14,15,16,17], ["Polerones",18,19,20,21], ["Cortavientos",22,23],
+] as const;
+
 export default function Products() {
+  const [grupo, elegir] = useState(0);
+  const visibles = products.filter(p=>grupo===0 || grupos[grupo].some(n=>"producto-"+n===p.id));
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState("");
   const [announcement, setAnnouncement] = useState("");
@@ -69,28 +78,37 @@ export default function Products() {
 
   return (
     <div className="mt-8">
-      <p className="mb-6 text-center text-gray-600">Elige tus productos personalizados. Fabricación en 5 días hábiles; retiro en Puerto Montt o envío a cargo del cliente.</p>
-      <a href="#carrito" className={button + " mb-6 bg-black text-white"}>Ver carrito ({count})</a>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label="Categorías" className="flex flex-wrap gap-2">
+          {grupos.map(([nombre],i)=><button key={nombre} type="button" aria-pressed={grupo===i}
+            onClick={()=>elegir(i)} className={"cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold "+(grupo===i?"border-slate-900 bg-slate-900 text-white":"border-slate-200 hover:bg-slate-100")}>{nombre}</button>)}
+        </div>
+        <a href="#carrito" className={button + " bg-teal-800 text-white"}>Ver carrito ({count})</a>
+      </div>
+      <p className="mb-4 text-sm text-slate-600" aria-live="polite">{visibles.length} productos</p>
       <p role="status" className="sr-only">{announcement}</p>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {products.map(product => (
-          <article key={product.id} className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <span aria-hidden="true" className="mb-5 text-4xl">{product.icon}</span>
+        {visibles.map(product => (
+          <article key={product.id} id={product.id} className="flex scroll-mt-6 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <ProductImage id={product.id} title={product.title}/>
+            <div className="flex flex-1 flex-col p-5">
             <h3 className="text-xl font-bold">{product.title}</h3>
             <p className="mt-3 flex-1 text-sm leading-6 text-gray-600">{product.description}</p>
             <p className="mt-4 text-xl font-bold">{formatPrice(product.price)}</p>
             <button type="button" className={button + " mt-6 bg-green-700 text-white hover:bg-green-800"} onClick={() => { change(product.id, 1); setAnnouncement(product.title + " agregado al carrito"); }} aria-label={"Agregar " + product.title + " al carrito"}>Agregar al carrito</button>
             <a className="mt-3 py-2 text-center text-sm text-green-800 underline" href={whatsappUrl(`Hola, quisiera cotizar ${product.title.toLowerCase()}. ¿Me pueden orientar con opciones, valores y plazos?`)}>Cotizar directamente</a>
+            </div>
           </article>
         ))}
       </div>
+      <div className="mt-6 text-center"><a className={button+" bg-teal-800 text-white"} href="#carrito">Revisar carrito ({count})</a></div>
       <section id="carrito" aria-labelledby="carrito-title" className="mt-10 scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         <h3 id="carrito-title" className="text-2xl font-bold">Tu carrito de cotización</h3>
         <p className="mt-2 text-sm text-gray-600">Revisa los productos antes de cotizar. El pago en línea todavía no está habilitado.</p>
         {items.length === 0 ? <p className="mt-6 rounded-xl bg-gray-50 p-6 text-gray-600">Tu carrito está vacío. Agrega productos del catálogo para comenzar.</p> : <>
           <ul className="mt-6 divide-y divide-gray-200">
             {items.map(product => <li key={product.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
-              <div><span className="font-semibold">{product.icon} {product.title}</span><p className="mt-1 text-sm text-gray-600">{formatPrice(product.price)} por unidad · Subtotal: {formatPrice(product.price * quantities[product.id])}</p></div>
+              <div><span className="font-semibold">{product.title}</span><p className="mt-1 text-sm text-gray-600">{formatPrice(product.price)} por unidad · Subtotal: {formatPrice(product.price * quantities[product.id])}</p></div>
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" className={button + " border border-gray-300 disabled:opacity-40"} disabled={quantities[product.id] <= 1} onClick={() => change(product.id, -1)} aria-label={"Disminuir cantidad de " + product.title}>−</button>
                 <span aria-label={"Cantidad de " + product.title}>{quantities[product.id]}</span>

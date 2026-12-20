@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { whatsappUrl } from "../data/contact";
 import Header from "../components/Header";
-import Products from "../components/Products";
+import ProductImage from "../components/ProductImage";
+import { products } from "../data/products";
 import WhatsAppButton from "../components/WhatsAppButton";
 import Footer from "../components/Footer";
 
@@ -32,7 +33,7 @@ export default function Home() {
 
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
             <a
-              href="#catalogo"
+              href="/catalogo"
               className="rounded-xl bg-black px-7 py-3 text-white shadow-md transition hover:scale-105 hover:bg-gray-800"
             >
               Ver Catálogo
@@ -105,12 +106,21 @@ export default function Home() {
               Productos destacados
             </h2>
             <p className="mt-3 text-gray-600">
-              Una muestra de lo que podemos personalizar para ti.
+              Ejemplos de personalización con imágenes referenciales generadas con IA.
             </p>
           </div>
 
-          <div className="mt-10">
-            <Products />
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[1,12,10,24].map(n => {
+              const product = products.find(p=>p.id==="producto-"+n)!;
+              return <a key={product.id} href={"/catalogo#"+product.id} className="overflow-hidden rounded-2xl bg-white shadow-sm hover:shadow-md">
+                <ProductImage id={product.id} title={product.title}/>
+                <h3 className="p-4 font-bold">{product.title}</h3>
+              </a>;
+            })}
+          </div>
+          <div className="mt-8 text-center">
+            <a href="/catalogo" className="inline-block rounded-xl bg-slate-900 px-6 py-3 font-bold text-white">Ver catálogo completo →</a>
           </div>
         </div>
       </section>
